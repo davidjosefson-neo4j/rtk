@@ -1172,6 +1172,11 @@ fn ensure_agent_hook_installed(hook_path: &Path, verbose: u8) -> Result<()> {
         fs::set_permissions(hook_path, fs::Permissions::from_mode(0o755))
             .with_context(|| format!("Failed to set hook permissions: {}", hook_path.display()))?;
     }
+
+    // Store integrity hash for runtime verification
+    integrity::store_hash(hook_path)
+        .with_context(|| format!("Failed to store integrity hash for {}", hook_path.display()))?;
+
     if verbose > 0 {
         eprintln!("Hook: {}", hook_path.display());
     }
